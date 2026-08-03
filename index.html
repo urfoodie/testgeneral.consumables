@@ -1,603 +1,666 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <title>耗材看板 - 更新时间2026年7月</title>
+<head>
+    <meta charset="UTF-8">
+    <title>分析耗材看板 - 更新时间2026年5月6日</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-  </head>
-  <body class="bg-slate-50 min-h-screen pb-10">
-    <div
-      id="lock-screen"
-      class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center"
-    >
-      <div class="bg-white p-10 rounded-3xl shadow-2xl w-[450px] text-center">
-        <div
-          class="mb-6 bg-indigo-50 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto"
-        >
-          <i data-lucide="database" class="w-10 h-10 text-indigo-600"></i>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+      .screenshot-mode header { position: relative !important; top: auto !important; }
+      .screenshot-mode * { animation: none !important; transition: none !important; }
+    </style></head>
+<body class="bg-slate-50 min-h-screen pb-10">
+
+<div id="lock-screen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center">
+    <div class="bg-white p-10 rounded-3xl shadow-2xl w-[450px] text-center">
+        <div class="mb-6 bg-indigo-50 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto">
+            <i data-lucide="database" class="w-10 h-10 text-indigo-600"></i>
         </div>
-        <h2 class="text-2xl font-black mb-2 text-slate-800">
-          耗材动态看板
-        </h2>
-        <p class="text-slate-400 text-sm mb-8">
-          点击下方按钮，直接选择文件夹
-        </p>
-
-        <input
-          type="password"
-          id="passkey"
-          placeholder="输入访问密码"
-          class="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-xl mb-6 outline-none focus:border-indigo-500 font-mono text-center text-lg"
-        />
-        <input
-          type="file"
-          id="folderInput"
-          class="hidden"
-          webkitdirectory
-          directory
-          multiple
-        />
-
-        <button
-          onclick="document.getElementById('folderInput').click()"
-          class="w-full bg-slate-800 text-white p-4 rounded-xl font-bold text-lg hover:bg-slate-700 transition flex justify-center items-center gap-2 mb-4"
-        >
-          <i data-lucide="folder-open"></i> 选择文件夹
+        <h2 class="text-2xl font-black mb-2 text-slate-800">分析耗材动态看板 </h2>
+        <p class="text-slate-400 text-sm mb-8">输入密码后，直接选择文件夹</p>
+        
+        <input type="password" id="passkey" placeholder="输入访问密码" class="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-xl mb-6 outline-none focus:border-indigo-500 font-mono text-center text-lg">
+        <input type="file" id="folderInput" class="hidden" webkitdirectory directory multiple>
+        
+        <button onclick="document.getElementById('folderInput').click()" class="w-full bg-slate-800 text-white p-4 rounded-xl font-bold text-lg hover:bg-slate-700 transition flex justify-center items-center gap-2 mb-4">
+            <i data-lucide="folder-open"></i> 选择文件夹
         </button>
         <p id="file-status" class="text-xs text-indigo-500 font-bold h-4"></p>
-      </div>
     </div>
+</div>
 
-    <div id="main-app" class="hidden">
-      <header
-        class="bg-white border-b sticky top-0 z-40 px-8 py-4 flex items-center justify-between shadow-sm"
-      >
+<div id="main-app" class="hidden">
+    <header class="bg-white border-b sticky top-0 z-40 px-8 py-4 flex items-center justify-between shadow-sm">
         <div class="flex items-center gap-3">
-          <div class="p-2 bg-indigo-600 rounded-lg text-white">
-            <i data-lucide="activity"></i>
-          </div>
-          <h1 class="text-xl font-black text-slate-800">耗材看板</h1>
+            <div class="p-2 bg-indigo-600 rounded-lg text-white"><i data-lucide="activity"></i></div>
+            <h1 class="text-xl font-black text-slate-800">分析耗材看板</h1>
         </div>
-
+        
         <div class="flex items-center gap-6">
-          <div class="flex flex-col">
-            <span class="text-[10px] font-black text-slate-400 uppercase"
-              >分析维度</span
-            >
-            <select
-              id="dimSelector"
-              class="font-bold text-indigo-600 outline-none bg-indigo-50 px-3 py-1 rounded-md"
-            ></select>
-          </div>
-          <div class="flex flex-col">
-            <span class="text-[10px] font-black text-slate-400 uppercase"
-              >时间筛选</span
-            >
-            <div class="flex gap-2 bg-slate-100 px-2 py-1 rounded-md">
-              <select
-                id="yearSelector"
-                class="font-bold outline-none bg-transparent"
-              ></select>
-              <span class="text-slate-300">|</span>
-              <select
-                id="monthSelector"
-                class="font-bold outline-none bg-transparent text-indigo-600"
-              ></select>
+            <div class="flex flex-col">
+                <span class="text-[10px] font-black text-slate-400 uppercase">分析维度</span>
+                <select id="dimSelector" class="font-bold text-indigo-600 outline-none bg-indigo-50 px-3 py-1 rounded-md"></select>
             </div>
-          </div>
-          <div class="flex flex-col">
-            <span class="text-[10px] font-black text-slate-400 uppercase"
-              >精确检索</span
-            >
-            <div class="relative">
-              <i
-                data-lucide="search"
-                class="absolute left-2 top-1.5 w-4 h-4 text-slate-400"
-              ></i>
-              <input
-                type="text"
-                id="searchInput"
-                placeholder="检索当前维度对象..."
-                class="pl-8 pr-3 py-1 bg-white border border-slate-200 rounded-md text-sm outline-none focus:border-indigo-500 font-bold w-48"
-              />
+            <div class="flex flex-col">
+                <span class="text-[10px] font-black text-slate-400 uppercase">时间筛选</span>
+                <div class="flex gap-2 bg-slate-100 px-2 py-1 rounded-md">
+                    <select id="yearSelector" class="font-bold outline-none bg-transparent"></select>
+                    <span class="text-slate-300">|</span>
+                    <select id="monthSelector" class="font-bold outline-none bg-transparent text-indigo-600"></select>
+                </div>
             </div>
-          </div>
+            <div class="flex flex-col">
+                <span class="text-[10px] font-black text-slate-400 uppercase">精确检索</span>
+                <div class="relative">
+                    <i data-lucide="search" class="absolute left-2 top-1.5 w-4 h-4 text-slate-400"></i>
+                    <input type="text" id="searchInput" placeholder="检索当前维度对象..." class="pl-8 pr-3 py-1 bg-white border border-slate-200 rounded-md text-sm outline-none focus:border-indigo-500 font-bold w-48">
+                </div>
+            </div>
+        </div>
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+          <select id="sortSelector" class="control-select" title="金额排序">
+            <option value="sales_desc">销售额降序</option>
+            <option value="sales_asc">销售额升序</option>
+            <option value="profit_desc">毛利降序</option>
+            <option value="profit_asc">毛利升序</option>
+            <option value="ytd_desc">累计销售降序</option>
+            <option value="ytd_asc">累计销售升序</option>
+          </select>
+          <label class="toolbar-button cursor-pointer" title="趋势图下载时显示数字">
+            <input id="chartValueToggle" type="checkbox" class="accent-indigo-600" />
+            <span>图表数字</span>
+          </label>
+          <button id="downloadChartBtn" class="toolbar-button" title="下载趋势图"><i data-lucide="image-down" class="w-4 h-4"></i>趋势图</button>
+          <button id="downloadTableBtn" class="toolbar-button" title="下载当前表格"><i data-lucide="table" class="w-4 h-4"></i>表格</button>
+          <button id="screenshotBtn" class="toolbar-button" title="下载页面截图"><i data-lucide="camera" class="w-4 h-4"></i>截图</button>
         </div>
       </header>
 
-      <main class="p-8 max-w-[1900px] mx-auto grid grid-cols-12 gap-8">
-        <div class="col-span-12 xl:col-span-3 flex flex-col gap-6">
-          <div class="grid grid-cols-2 gap-4">
-            <div
-              class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-indigo-500"
-            >
-              <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">
-                销售总额(除税)
-              </div>
-              <div id="stat-sales" class="text-3xl font-black text-slate-800">
-                ¥0
-              </div>
-            </div>
-            <div
-              class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-emerald-500"
-            >
-              <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">
-                毛利(除税)
-              </div>
-              <div class="flex items-end gap-2">
-                <div
-                  id="stat-profit"
-                  class="text-3xl font-black text-slate-800"
-                >
-                  ¥0
+    <main class="p-8 max-w-[1600px] mx-auto grid grid-cols-12 gap-8">
+        <div class="col-span-12 xl:col-span-4 flex flex-col gap-6">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-indigo-500">
+                    <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">销售总额(除税)</div>
+                    <div id="stat-sales" class="text-2xl font-black text-slate-800">¥0</div>
                 </div>
-              </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-emerald-500">
+                    <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">毛利(除税)</div>
+                    <div class="flex items-end gap-2">
+                        <div id="stat-profit" class="text-2xl font-black text-slate-800">¥0</div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-amber-500">
+                    <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">大盘环比 (MOM)</div>
+                    <div id="stat-mom" class="metric-value font-black flex items-center gap-1">0%</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-rose-500">
+                    <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">大盘同比 (YOY)</div>
+                    <div id="stat-yoy" class="metric-value font-black flex items-center gap-1">0%</div>
+                </div>
             </div>
-            <div
-              class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-amber-500"
-            >
-              <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">
-                大盘环比 (MOM)
-              </div>
-              <div
-                id="stat-mom"
-                class="text-2xl font-black flex items-center gap-1"
-              >
-                0%
-              </div>
+            
+            <div class="bg-white p-5 rounded-2xl shadow-sm flex-1 min-h-[300px] flex flex-col">
+                <div class="text-sm font-bold text-slate-700 mb-4 flex justify-between">
+                    <span>年度月走势</span>
+                    <i data-lucide="line-chart" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <div class="relative flex-1"><canvas id="trendChart"></canvas></div>
             </div>
-            <div
-              class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-rose-500"
-            >
-              <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">
-                大盘同比 (YOY)
-              </div>
-              <div
-                id="stat-yoy"
-                class="text-2xl font-black flex items-center gap-1"
-              >
-                0%
-              </div>
-            </div>
-
-            <div
-              class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-cyan-500"
-            >
-              <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">毛利环比 (MOM)</div>
-              <div id="stat-profit-mom" class="text-2xl font-black flex items-center gap-1">0%</div>
-            </div>
-            <div
-              class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-fuchsia-500"
-            >
-              <div class="text-slate-400 text-[10px] font-bold mb-1 uppercase">毛利同比 (YOY)</div>
-              <div id="stat-profit-yoy" class="text-2xl font-black flex items-center gap-1">0%</div>
-            </div>
-
-          </div>
-
-          <div
-            class="bg-white p-5 rounded-2xl shadow-sm flex-1 min-h-[380px] flex flex-col"
-          >
-            <div
-              class="text-sm font-bold text-slate-700 mb-4 flex justify-between"
-            >
-              <span>年度月走势</span>
-              <i data-lucide="line-chart" class="w-4 h-4 text-slate-400"></i>
-            </div>
-            <div class="relative flex-1"><canvas id="trendChart"></canvas></div>
-          </div>
         </div>
 
-        <div
-          class="col-span-12 xl:col-span-9 bg-white rounded-3xl shadow-sm overflow-hidden flex flex-col"
-        >
-          <div class="overflow-x-auto overflow-y-auto max-h-[900px]">
-            <table class="min-w-[1400px] w-full text-left border-collapse">
-              <thead
-                class="bg-slate-50 sticky top-0 border-b text-slate-400 text-[11px] font-black uppercase z-10"
-              >
-                <tr>
-                  <th class="px-6 py-4 whitespace-nowrap">分析对象</th>
-                  <th class="px-6 py-4 whitespace-nowrap">销售额(除税)</th>
-                  <th class="px-6 py-4 whitespace-nowrap text-emerald-600">毛利(除税)</th>
-                  <th class="px-6 py-4 whitespace-nowrap">累计销售(YTD)</th>
-                  <th class="px-6 py-4 whitespace-nowrap">环比趋势</th>
-                  <th class="px-6 py-4 whitespace-nowrap">同比趋势</th>
-                  <th class="px-6 py-4 whitespace-nowrap text-emerald-600">毛利环比</th>
-                  <th class="px-6 py-4 whitespace-nowrap text-emerald-600">毛利同比</th>
-                </tr>
-              </thead>
-              <tbody id="data-tbody" class="divide-y divide-slate-50"></tbody>
-            </table>
-          </div>
+        <div class="col-span-12 xl:col-span-8 bg-white rounded-3xl shadow-sm overflow-hidden flex flex-col">
+            <div class="overflow-y-auto max-h-[700px]">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50 sticky top-0 border-b text-slate-400 text-[11px] font-black uppercase z-10">
+                        <tr>
+                            <th class="px-5 py-4">分析对象</th>
+                            <th class="px-5 py-4">销售额(除税)</th>
+                            <th class="px-5 py-4 text-emerald-600">毛利(除税)</th>
+                            <th id="th-avgprice" class="px-5 py-4">平均单价(除税)</th>
+                            <th class="px-5 py-4">累计销售(YTD)</th>
+                            <th class="px-5 py-4">环比趋势</th>
+                            <th class="px-5 py-4">同比趋势</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-tbody" class="divide-y divide-slate-50"></tbody>
+                </table>
+            </div>
         </div>
-      </main>
-    </div>
+    </main>
+</div>
 
-    <script>
-      lucide.createIcons();
-      let DATA_POOL = {};
-      let myChart = null;
+<script>
 
-      // 监听文件夹挂载
-      document.getElementById("folderInput").onchange = async function (e) {
-        const files = Array.from(e.target.files).filter((f) =>
-          f.name.endsWith(".txt")
-        );
-        document.getElementById(
-          "file-status"
-        ).innerText = `已扫描 ${files.length} 个文件，准备上传...`;
+lucide.createIcons();
+let DATA_POOL = {};
+let LAZY_FILE_POOL = {};
+let VAULT_KEY = null;
+let VAULT_IV_WORDS = null;
+let myChart = null;
+      const MAX_VAULT_FILE_SIZE = 80 * 1024 * 1024;
 
-        const pwd = document.getElementById("passkey").value;
-        if (!pwd) return alert("请输入授权密码");
 
-        const key = CryptoJS.enc.Utf8.parse(pwd.padEnd(32).slice(0, 32));
-        const iv = CryptoJS.enc.Utf8.parse("0123456789abcdef");
+function padCode(code, width = 8) {
+    return String(code ?? '').padStart(width, '0');
+}
 
-        for (let file of files) {
-          const text = await file.text();
-          try {
-            const decrypted = CryptoJS.AES.decrypt(text, key, {
-              iv: iv,
-              mode: CryptoJS.mode.CBC,
-              padding: CryptoJS.pad.Pkcs7,
+function formatAvgPrice(row) {
+    const v = Number(row?.['平均单价(除税)']);
+    return (Number.isFinite(v) ? v : 0).toFixed(2);
+}
+
+
+// 监听文件夹挂载
+      function normalizeVaultDimName(fileName) {
+        return fileName
+          .replace("_vault.txt", "")
+          .replace(/__part\d+$/i, "")
+          .replace(/_\d{2,}$/i, "");
+      }
+
+      function isPartVaultFile(fileName) {
+        return /__part\d+_vault\.txt$/i.test(fileName);
+      }
+
+      function isLegacySplitVaultFile(fileName) {
+        return /_\d{2,}_vault\.txt$/i.test(fileName);
+      }
+
+      function availableDimensions() {
+        const names = new Set([...Object.keys(DATA_POOL), ...Object.keys(LAZY_FILE_POOL)]);
+        return [...names].sort((a, b) => {
+          const loadedDiff = Number(Boolean(DATA_POOL[b])) - Number(Boolean(DATA_POOL[a]));
+          return loadedDiff || a.localeCompare(b, "zh-CN");
+        });
+      }
+
+      function queueLazyFile(file) {
+        const dimName = normalizeVaultDimName(file.name);
+        LAZY_FILE_POOL[dimName] = LAZY_FILE_POOL[dimName] || [];
+        LAZY_FILE_POOL[dimName].push(file);
+        LAZY_FILE_POOL[dimName].sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+      }
+
+      async function decryptVaultFile(file) {
+        const text = await file.text();
+        const decrypted = CryptoJS.AES.decrypt(text, VAULT_KEY, {
+          iv: VAULT_IV_WORDS,
+          mode: CryptoJS.mode.CBC,
+          padding: CryptoJS.pad.Pkcs7,
+        });
+        const jsonStr = decrypted.toString(CryptoJS.enc.Utf8);
+        if (!jsonStr) throw new Error("empty decrypted payload");
+        return JSON.parse(jsonStr);
+      }
+
+      async function loadLazyDimension(dim) {
+        const files = LAZY_FILE_POOL[dim];
+        if (!files?.length) return;
+        const status = document.getElementById("file-status");
+        DATA_POOL[dim] = DATA_POOL[dim] || [];
+        for (let i = 0; i < files.length; i += 1) {
+          const file = files[i];
+          status.innerText = `正在加载 ${dim} 分片 ${i + 1}/${files.length} ...`;
+          const rows = await decryptVaultFile(file);
+          DATA_POOL[dim] = DATA_POOL[dim].concat(rows);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+        delete LAZY_FILE_POOL[dim];
+        status.innerText = `${dim} 已加载 ${DATA_POOL[dim].length.toLocaleString()} 行`;
+      }
+      function getDimKey(row) {
+        const knownKeys = ["年份", "月份", "年份_月份", "year", "month", "CALC_MONTH"];
+        return Object.keys(row).find((k) => !knownKeys.includes(k) && !k.includes("(") && !k.includes("_")) || Object.keys(row)[0];
+      }
+
+      function metricValue(row, key) {
+        const value = Number(row?.[key]);
+        return Number.isFinite(value) ? value : 0;
+      }
+
+      function aggregateChange(rows, valueKey, rateKey) {
+        let current = 0;
+        let previous = 0;
+        rows.forEach((row) => {
+          const value = metricValue(row, valueKey);
+          const rate = Number(row?.[rateKey]);
+          current += value;
+          if (Number.isFinite(rate) && rate > -0.999999) {
+            previous += value / (1 + rate);
+          }
+        });
+        return previous ? ((current / previous) - 1) * 100 : 0;
+      }
+
+      function filterRowsByKeyword(rows, keyword, dim) {
+        if (!keyword) return rows;
+        return rows.filter((row) => {
+          const targetKey = getDimKey(row);
+          const raw = String(row[targetKey] ?? "").trim();
+          if (raw.toLowerCase().includes(keyword)) return true;
+          if (dim === "商品编号" && typeof padCode === "function") {
+            return padCode(raw, 8).toLowerCase().includes(keyword);
+          }
+          return false;
+        });
+      }
+      function recomputeGroupedRates(rows) {
+        const salesMom = aggregateChange(rows, "总价(除税)", "总价(除税)_环比") / 100;
+        const salesYoy = aggregateChange(rows, "总价(除税)", "总价(除税)_同比") / 100;
+        const profitMom = aggregateChange(rows, "毛利(除税)", "毛利(除税)_环比") / 100;
+        const profitYoy = aggregateChange(rows, "毛利(除税)", "毛利(除税)_同比") / 100;
+        return {
+          "总价(除税)_环比": Number.isFinite(salesMom) ? salesMom : 0,
+          "总价(除税)_同比": Number.isFinite(salesYoy) ? salesYoy : 0,
+          "毛利(除税)_环比": Number.isFinite(profitMom) ? profitMom : 0,
+          "毛利(除税)_同比": Number.isFinite(profitYoy) ? profitYoy : 0,
+        };
+      }
+      function getSortConfig() {
+        const value = document.getElementById("sortSelector")?.value || "sales_desc";
+        const [kind, direction] = value.split("_");
+        const keyMap = {
+          sales: "总价(除税)",
+          profit: "毛利(除税)",
+          ytd: "总价(除税)_同年累计",
+        };
+        return { key: keyMap[kind] || "总价(除税)", direction };
+      }
+
+      function sortRows(rows) {
+        const { key, direction } = getSortConfig();
+        const factor = direction === "asc" ? 1 : -1;
+        return rows.sort((a, b) => (metricValue(a, key) - metricValue(b, key)) * factor);
+      }
+
+      function downloadBlob(content, filename, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function csvEscape(value) {
+        const text = String(value ?? "");
+        return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      }
+
+      function downloadCurrentTable() {
+        if (!window.currentTableRows?.length) return alert("当前没有可下载的表格数据");
+        const headers = window.currentTableHeaders || [];
+        const csv = [headers.join(",")]
+          .concat(window.currentTableRows.map((row) => headers.map((h) => csvEscape(row[h])).join(",")))
+          .join("\n");
+        downloadBlob("\ufeff" + csv, `看板表格_${Date.now()}.csv`, "text/csv;charset=utf-8");
+      }
+
+      function waitForPaint() {
+        return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
+
+      async function downloadTrendChart() {
+        if (!myChart) return alert("趋势图尚未生成");
+        const showValues = document.getElementById("chartValueToggle")?.checked;
+        const previousValueLabels = { ...(myChart.options.plugins.valueLabels || {}) };
+        if (showValues) {
+          myChart.options.plugins.valueLabels = { enabled: true };
+          myChart.update("none");
+          await waitForPaint();
+        }
+        const link = document.createElement("a");
+        link.download = `趋势图_${Date.now()}.png`;
+        link.href = myChart.toBase64Image("image/png", 1);
+        link.click();
+        if (showValues) {
+          myChart.options.plugins.valueLabels = previousValueLabels;
+          myChart.update("none");
+        }
+      }
+
+      async function downloadPageScreenshot() {
+        const target = document.getElementById("main-app");
+        if (!window.html2canvas) return alert("截图组件未加载，请检查网络后重试");
+        const previousScrollX = window.scrollX;
+        const previousScrollY = window.scrollY;
+        document.body.classList.add("screenshot-mode");
+        window.scrollTo(0, 0);
+        await waitForPaint();
+        const width = Math.max(target.scrollWidth, document.documentElement.scrollWidth, document.documentElement.clientWidth);
+        const height = Math.max(target.scrollHeight, document.documentElement.scrollHeight, document.documentElement.clientHeight);
+        const canvas = await html2canvas(target, {
+          backgroundColor: "#f8fafc",
+          scale: Math.min(2, window.devicePixelRatio || 1.5),
+          useCORS: true,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: width,
+          windowHeight: height,
+          width,
+          height,
+          onclone: (doc) => {
+            doc.body.classList.add("screenshot-mode");
+          },
+        });
+        document.body.classList.remove("screenshot-mode");
+        window.scrollTo(previousScrollX, previousScrollY);
+        const link = document.createElement("a");
+        link.download = `看板截图_${Date.now()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+
+      const valueLabelPlugin = {
+        id: "valueLabels",
+        afterDatasetsDraw(chart, args, pluginOptions) {
+          if (!pluginOptions?.enabled) return;
+          const { ctx, chartArea } = chart;
+          ctx.save();
+          ctx.font = "700 11px Microsoft YaHei, Arial";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          chart.data.datasets.forEach((dataset, datasetIndex) => {
+            const meta = chart.getDatasetMeta(datasetIndex);
+            meta.data.forEach((point, index) => {
+              const raw = dataset.data[index];
+              const num = Number(raw);
+              const label = Number.isFinite(num) ? num.toFixed(2) : String(raw ?? "");
+              if (!label) return;
+              const x = Math.min(Math.max(point.x, chartArea.left + 22), chartArea.right - 22);
+              const y = Math.min(Math.max(point.y - 16 - datasetIndex * 14, chartArea.top + 10), chartArea.bottom - 10);
+              const metrics = ctx.measureText(label);
+              const boxW = metrics.width + 8;
+              const boxH = 16;
+              ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+              ctx.fillRect(x - boxW / 2, y - boxH / 2, boxW, boxH);
+              ctx.fillStyle = dataset.borderColor || "#334155";
+              ctx.fillText(label, x, y);
             });
-            const jsonStr = decrypted.toString(CryptoJS.enc.Utf8);
-            if (jsonStr) {
-              const dimName = file.name.replace("_vault.txt", "");
-              DATA_POOL[dimName] = JSON.parse(jsonStr);
-            }
+          });
+          ctx.restore();
+        },
+      };
+      Chart.register(valueLabelPlugin);
+      document.getElementById('folderInput').onchange = async function(e) {
+        const files = Array.from(e.target.files).filter(f => f.name.endsWith('_vault.txt'));
+        document.getElementById('file-status').innerText = `已扫描 ${files.length} 个文件，准备上传...`;
+
+        const pwd = document.getElementById('passkey').value;
+        if(!pwd) return alert("请输入授权密码");
+
+        VAULT_KEY = CryptoJS.enc.Utf8.parse(pwd.padEnd(32).slice(0, 32));
+        VAULT_IV_WORDS = CryptoJS.enc.Utf8.parse('0123456789abcdef');
+
+        const skippedLargeFiles = [];
+        const failedFiles = [];
+        for (let file of files) {
+          if (isPartVaultFile(file.name)) {
+            queueLazyFile(file);
+            continue;
+          }
+          if (isLegacySplitVaultFile(file.name) || file.size > MAX_VAULT_FILE_SIZE) {
+            skippedLargeFiles.push(file.name);
+            continue;
+          }
+          try {
+            const dimName = normalizeVaultDimName(file.name);
+            DATA_POOL[dimName] = (DATA_POOL[dimName] || []).concat(await decryptVaultFile(file));
           } catch (err) {
-            console.error(`解密失败: ${file.name}`);
+            failedFiles.push(file.name);
+            console.error(`解密失败: ${file.name}`, err);
           }
         }
 
-        if (Object.keys(DATA_POOL).length > 0) initApp();
-        else alert("解密失败：密文损坏或密码错误");
+        if (skippedLargeFiles.length) {
+          document.getElementById("file-status").innerText += ` 已跳过 ${skippedLargeFiles.length} 个旧版过大文件，请重新导出分片。`;
+          console.warn("跳过旧版过大 vault 文件:", skippedLargeFiles);
+        }
+        if (failedFiles.length) {
+          console.warn("解密失败 vault 文件:", failedFiles);
+        }
+        if (availableDimensions().length > 0) await initApp();
+        else alert("解密失败：密文损坏、密码错误，或只有旧版过大文件。请重新导出分片后再选择文件夹。");
       };
-
-      function initApp() {
+      async function initApp() {
         document.getElementById("lock-screen").classList.add("hidden");
         document.getElementById("main-app").classList.remove("hidden");
 
         const dimSelector = document.getElementById("dimSelector");
-        dimSelector.innerHTML = Object.keys(DATA_POOL)
+        const yearSelector = document.getElementById("yearSelector");
+        const monthSelector = document.getElementById("monthSelector");
+        const searchInput = document.getElementById("searchInput");
+        dimSelector.innerHTML = availableDimensions()
           .map((d) => `<option value="${d}">${d}</option>`)
           .join("");
 
-        const updateSelectors = (dim) => {
-          const data = DATA_POOL[dim];
-          const years = [...new Set(data.map((d) => d.年份))].sort(
-            (a, b) => b - a
-          );
-          const months = [...new Set(data.map((d) => d.月份))].sort(
-            (a, b) => a - b
-          );
+        const updateSelectors = (dim, preferredYear = null, preferredMonth = null) => {
+          const data = DATA_POOL[dim] || [];
+          const years = [...new Set(data.map((d) => d.年份).filter((v) => v !== undefined && v !== null))].sort((a, b) => b - a);
+          yearSelector.innerHTML = years.map((y) => `<option value="${y}">${y}年</option>`).join("");
+          const selectedYear = years.includes(Number(preferredYear)) ? Number(preferredYear) : years[0];
+          if (selectedYear !== undefined) yearSelector.value = String(selectedYear);
 
-          document.getElementById("yearSelector").innerHTML = years
-            .map((y) => `<option value="${y}">${y}年</option>`)
-            .join("");
-          document.getElementById("monthSelector").innerHTML =
-            `<option value="all">全年总计</option>` +
-            months.map((m) => `<option value="${m}">${m}月</option>`).join("");
-
-          if (months.length > 0)
-            document.getElementById("monthSelector").value =
-              months[months.length - 1];
+          const yearRows = data.filter((d) => d.年份 === selectedYear);
+          const months = [...new Set(yearRows.map((d) => d.月份).filter((v) => v !== undefined && v !== null))].sort((a, b) => a - b);
+          monthSelector.innerHTML = `<option value="all">全年总计</option>` + months.map((m) => `<option value="${m}">${m}月</option>`).join("");
+          const preferred = preferredMonth || "all";
+          monthSelector.value = preferred === "all" || months.includes(Number(preferred)) ? String(preferred) : "all";
         };
 
+        if (!DATA_POOL[dimSelector.value]) await loadLazyDimension(dimSelector.value);
         updateSelectors(dimSelector.value);
 
-        dimSelector.onchange = () => {
-          updateSelectors(dimSelector.value);
-          document.getElementById("searchInput").value = "";
+        dimSelector.onchange = async () => {
+          if (!DATA_POOL[dimSelector.value]) await loadLazyDimension(dimSelector.value);
+        updateSelectors(dimSelector.value);
+          searchInput.value = "";
           render();
         };
-        document.getElementById("yearSelector").onchange = render;
-        document.getElementById("monthSelector").onchange = render;
+        yearSelector.onchange = () => {
+          updateSelectors(dimSelector.value, yearSelector.value, monthSelector.value);
+          render();
+        };
+        monthSelector.onchange = render;
+        document.getElementById("sortSelector")?.addEventListener("change", render);
+        document.getElementById("downloadChartBtn")?.addEventListener("click", () => downloadTrendChart());
+        document.getElementById("downloadTableBtn")?.addEventListener("click", downloadCurrentTable);
+        document.getElementById("screenshotBtn")?.addEventListener("click", () => downloadPageScreenshot());
 
-        document.getElementById("searchInput").addEventListener("input", () => {
+        searchInput.addEventListener("input", () => {
           clearTimeout(window.searchTimeout);
           window.searchTimeout = setTimeout(render, 300);
         });
 
         render();
       }
-
       function render() {
-        const dim = document.getElementById("dimSelector").value;
-        const year = parseInt(document.getElementById("yearSelector").value);
-        const monthVal = document.getElementById("monthSelector").value;
-        const keyword = document
-          .getElementById("searchInput")
-          .value.trim()
-          .toLowerCase();
-
-        const yearData = DATA_POOL[dim].filter((d) => d.年份 === year);
-
-        let displayData = [];
-        if (monthVal === "all") {
-          const grouped = {};
-          yearData.forEach((row) => {
-            const knownKeys = [
-              "年份",
-              "月份",
-              "年份_月份",
-              "year",
-              "month",
-              "CALC_MONTH",
-            ];
-            const targetKey =
-              Object.keys(row).find(
-                (k) =>
-                  !knownKeys.includes(k) && !k.includes("(") && !k.includes("_")
-              ) || Object.keys(row)[0];
-            const keyVal = row[targetKey] || "未知";
-
-            if (!grouped[keyVal]) grouped[keyVal] = { ...row };
-            else {
-              grouped[keyVal]["总价(除税)"] += row["总价(除税)"] || 0;
-              grouped[keyVal]["毛利(除税)"] += row["毛利(除税)"] || 0;
-              grouped[keyVal]["总价(除税)_同年累计"] =
-                row["总价(除税)_同年累计"];
+    const dim = document.getElementById('dimSelector').value;
+        if (!DATA_POOL[dim]?.length) return;
+    const year = parseInt(document.getElementById('yearSelector').value);
+    const monthVal = document.getElementById('monthSelector').value;
+    const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+    
+    const yearData = DATA_POOL[dim].filter(d => d.年份 === year);
+    
+    let displayData = [];
+    if (monthVal === 'all') {
+        const grouped = {};
+        yearData.forEach(row => {
+            const knownKeys = ['年份', '月份', '年份_月份', 'year', 'month', 'CALC_MONTH'];
+            const targetKey = Object.keys(row).find(k => !knownKeys.includes(k) && !k.includes('(') && !k.includes('_')) || Object.keys(row)[0];
+            const keyVal = row[targetKey] || '未知';
+            if(!grouped[keyVal]) {
+                const ap = Number(row['平均单价(除税)']);
+                const hasSales = (row['总价(除税)'] || 0) > 0;
+                grouped[keyVal] = {...row, __rows: [row], __avg_sum: (Number.isFinite(ap) && hasSales ? ap : 0), __avg_cnt: (Number.isFinite(ap) && hasSales ? 1 : 0)};
+            } else {
+                grouped[keyVal].__rows.push(row);
+                grouped[keyVal]['总价(除税)'] += (row['总价(除税)'] || 0);
+                grouped[keyVal]['毛利(除税)'] += (row['毛利(除税)'] || 0);
+                grouped[keyVal]['总价(除税)_同年累计'] = Math.max(grouped[keyVal]['总价(除税)_同年累计'] || 0, row['总价(除税)_同年累计'] || 0);
+                const ap = Number(row['平均单价(除税)']);
+                const hasSales = (row['总价(除税)'] || 0) > 0;
+                if (Number.isFinite(ap) && hasSales) { grouped[keyVal].__avg_sum += ap; grouped[keyVal].__avg_cnt += 1; }
             }
-          });
-          displayData = Object.values(grouped);
-        } else {
-          displayData = yearData.filter((d) => d.月份 === parseInt(monthVal));
-        }
-
-        if (keyword) {
-          displayData = displayData.filter((row) => {
-            const knownKeys = [
-              "年份",
-              "月份",
-              "年份_月份",
-              "year",
-              "month",
-              "CALC_MONTH",
-            ];
-            const targetKey =
-              Object.keys(row).find(
-                (k) =>
-                  !knownKeys.includes(k) && !k.includes("(") && !k.includes("_")
-              ) || Object.keys(row)[0];
-            return String(row[targetKey]).toLowerCase().includes(keyword);
-          });
-        }
-
-        // --- 1. 指标卡物理对冲 ---
-        const sales = displayData.reduce(
-          (s, i) => s + (i["总价(除税)"] || 0),
-          0
-        );
-        const profit = displayData.reduce(
-          (s, i) => s + (i["毛利(除税)"] || 0),
-          0
-        );
-        const mom = displayData.length
-          ? (
-              (displayData.reduce(
-                (s, i) => s + (i["总价(除税)_环比"] || 0),
-                0
-              ) /
-                displayData.length) *
-              100
-            ).toFixed(1)
-          : 0;
-        const yoy = displayData.length
-          ? (
-              (displayData.reduce(
-                (s, i) => s + (i["总价(除税)_同比"] || 0),
-                0
-              ) /
-                displayData.length) *
-              100
-            ).toFixed(1)
-          : 0;
-
-        
-        const profitMom = displayData.length
-          ? ((displayData.reduce((s,i)=>s+(i["毛利(除税)_环比"]||0),0)/displayData.length)*100).toFixed(1)
-          : 0;
-
-        const profitYoy = displayData.length
-          ? ((displayData.reduce((s,i)=>s+(i["毛利(除税)_同比"]||0),0)/displayData.length)*100).toFixed(1)
-          : 0;
-
-document.getElementById("stat-sales").innerText = `¥${(
-          sales / 10000
-        ).toFixed(2)}万`;
-        document.getElementById("stat-profit").innerText = `¥${(
-          profit / 10000
-        ).toFixed(2)}万`;
-
-        document.getElementById("stat-mom").innerHTML = `<i data-lucide="${
-          mom >= 0 ? "trending-up" : "trending-down"
-        }"></i> ${Math.abs(mom)}%`;
-        document.getElementById(
-          "stat-mom"
-        ).className = `text-2xl font-black flex items-center gap-1 ${
-          mom >= 0 ? "text-emerald-500" : "text-rose-500"
-        }`;
-        document.getElementById("stat-yoy").innerHTML = `<i data-lucide="${
-          yoy >= 0 ? "trending-up" : "trending-down"
-        }"></i> ${Math.abs(yoy)}%`;
-        document.getElementById(
-          "stat-yoy"
-        ).className = `text-2xl font-black flex items-center gap-1 ${
-          yoy >= 0 ? "text-emerald-500" : "text-rose-500"
-        }`;
-
-        document.getElementById("stat-profit-mom").innerHTML =
-          `<i data-lucide="${profitMom>=0?"trending-up":"trending-down"}"></i> ${Math.abs(profitMom)}%`;
-        document.getElementById("stat-profit-mom").className =
-          `text-2xl font-black flex items-center gap-1 ${profitMom>=0?"text-emerald-500":"text-rose-500"}`;
-
-        document.getElementById("stat-profit-yoy").innerHTML =
-          `<i data-lucide="${profitYoy>=0?"trending-up":"trending-down"}"></i> ${Math.abs(profitYoy)}%`;
-        document.getElementById("stat-profit-yoy").className =
-          `text-2xl font-black flex items-center gap-1 ${profitYoy>=0?"text-emerald-500":"text-rose-500"}`;
-
-        lucide.createIcons();
-
-        // --- 2. 趋势图表算子 (双轨并联) ---
-        const monthlyTrend = {};
-        yearData.forEach((d) => {
-          if (!monthlyTrend[d.月份])
-            monthlyTrend[d.月份] = { sales: 0, profit: 0 };
-          monthlyTrend[d.月份].sales += d["总价(除税)"] || 0;
-          monthlyTrend[d.月份].profit += d["毛利(除税)"] || 0;
         });
-        const sortedMonths = Object.keys(monthlyTrend)
-          .map(Number)
-          .sort((a, b) => a - b);
+        displayData = Object.values(grouped);
+        displayData.forEach(r => {
+            Object.assign(r, recomputeGroupedRates(r.__rows || [r]));
+            if (r.__avg_cnt) r['平均单价(除税)'] = r.__avg_sum / r.__avg_cnt;
+            delete r.__rows; delete r.__avg_sum; delete r.__avg_cnt;
+        });
+    } else {
+        displayData = yearData.filter(d => d.月份 === parseInt(monthVal));
+    }
+        displayData = filterRowsByKeyword(displayData, keyword, dim);
+        // --- 1. 指标卡物理对冲 ---
+    const kpiRows = filterRowsByKeyword(
+        monthVal === 'all' ? yearData : yearData.filter(d => d.月份 === parseInt(monthVal)),
+        keyword,
+        dim
+    );
+    const sales = kpiRows.reduce((s, i) => s + metricValue(i, '总价(除税)'), 0);
+    const profit = kpiRows.reduce((s, i) => s + metricValue(i, '毛利(除税)'), 0);
+    const mom = aggregateChange(kpiRows, '总价(除税)', '总价(除税)_环比').toFixed(1);
+    const yoy = aggregateChange(kpiRows, '总价(除税)', '总价(除税)_同比').toFixed(1);
 
-        if (myChart) myChart.destroy();
-        myChart = new Chart(
-          document.getElementById("trendChart").getContext("2d"),
-          {
-            type: "line",
-            data: {
-              labels: sortedMonths.map((m) => `${m}月`),
-              datasets: [
+    document.getElementById('stat-sales').innerText = `¥${(sales/10000).toFixed(2)}万`;
+    document.getElementById('stat-profit').innerText = `¥${(profit/10000).toFixed(2)}万`;
+    
+    document.getElementById('stat-mom').innerHTML = `<i data-lucide="${mom >= 0 ? 'trending-up' : 'trending-down'}"></i> ${Math.abs(mom)}%`;
+    document.getElementById('stat-mom').className = `text-xl font-black flex items-center gap-1 ${mom >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+    document.getElementById('stat-yoy').innerHTML = `<i data-lucide="${yoy >= 0 ? 'trending-up' : 'trending-down'}"></i> ${Math.abs(yoy)}%`;
+    document.getElementById('stat-yoy').className = `text-xl font-black flex items-center gap-1 ${yoy >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+    lucide.createIcons();
+
+    // --- 2. 趋势图表算子 (双轨并联) ---
+    const monthlyTrend = {};
+    const trendRows = filterRowsByKeyword(yearData, keyword, dim);
+    trendRows.forEach(d => {
+        if(!monthlyTrend[d.月份]) monthlyTrend[d.月份] = { sales: 0, profit: 0 };
+        monthlyTrend[d.月份].sales += d['总价(除税)'] || 0;
+        monthlyTrend[d.月份].profit += d['毛利(除税)'] || 0;
+    });
+    const sortedMonths = Object.keys(monthlyTrend).map(Number).sort((a,b)=>a-b);
+    
+    if(myChart) myChart.destroy();
+    myChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: sortedMonths.map(m => `${m}月`),
+            datasets: [
                 {
-                  label: "销售额 (万元)",
-                  data: sortedMonths.map((m) =>
-                    (monthlyTrend[m].sales / 10000).toFixed(2)
-                  ),
-                  borderColor: "#4f46e5",
-                  backgroundColor: "rgba(79, 70, 229, 0.1)",
-                  borderWidth: 2,
-                  fill: true,
-                  tension: 0.3,
-                  pointRadius: 4,
+                    label: '销售额 (万元)',
+                    data: sortedMonths.map(m => (monthlyTrend[m].sales/10000).toFixed(2)),
+                    borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 2, fill: true, tension: 0.3, pointRadius: 4
                 },
                 {
-                  label: "毛利 (万元)",
-                  data: sortedMonths.map((m) =>
-                    (monthlyTrend[m].profit / 10000).toFixed(2)
-                  ),
-                  borderColor: "#10b981",
-                  backgroundColor: "rgba(16, 185, 129, 0.1)",
-                  borderWidth: 2,
-                  fill: true,
-                  tension: 0.3,
-                  pointRadius: 4,
-                },
-              ],
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: {
-                  display: true,
-                  position: "top",
-                  labels: { boxWidth: 12, font: { size: 10 } },
-                },
-              },
-              scales: {
-                y: { display: false },
-                x: { grid: { display: false } },
-              },
-            },
-          }
-        );
+                    label: '毛利 (万元)',
+                    data: sortedMonths.map(m => (monthlyTrend[m].profit/10000).toFixed(2)),
+                    borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 2, fill: true, tension: 0.3, pointRadius: 4
+                }
+            ]
+        },
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false, 
+            plugins: { 
+                legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 10 } } } 
+            }, 
+            scales: { 
+                y: { display: false }, 
+                x: { grid: { display: false } } 
+            } 
+        }
+    });
 
-        // --- 3. DOM 熔断与表格渲染 ---
-        const MAX_RENDER = 100;
-        displayData.sort((a, b) => b["总价(除税)"] - a["总价(除税)"]);
-        const renderData = displayData.slice(0, MAX_RENDER);
+    // --- 3. DOM 熔断与表格渲染 ---
+    const MAX_RENDER = 100;
+    sortRows(displayData);
+    const renderData = displayData.slice(0, MAX_RENDER);
+    const dimLabel = dim;
+    window.currentTableHeaders = [
+        dimLabel,
+        "销售额(除税)",
+        "毛利(除税)",
+        ...(dim === "商品编号" ? ["平均单价(除税)"] : []),
+        "累计销售(YTD)",
+        "环比趋势",
+        "同比趋势",
+    ];
+    window.currentTableRows = displayData.map((row) => {
+        const targetKey = getDimKey(row);
+        return {
+            [dimLabel]: row[targetKey] ?? "N/A",
+            "销售额(除税)": metricValue(row, "总价(除税)"),
+            "毛利(除税)": metricValue(row, "毛利(除税)"),
+            ...(dim === "商品编号" ? { "平均单价(除税)": metricValue(row, "平均单价(除税)") } : {}),
+            "累计销售(YTD)": metricValue(row, "总价(除税)_同年累计") || metricValue(row, "总价(除税)"),
+            "环比趋势": metricValue(row, "总价(除税)_环比"),
+            "同比趋势": metricValue(row, "总价(除税)_同比"),
+        };
+    });
 
-        document.getElementById("data-tbody").innerHTML = renderData
-          .map((row) => {
-            const knownKeys = [
-              "年份",
-              "月份",
-              "年份_月份",
-              "year",
-              "month",
-              "CALC_MONTH",
-            ];
-            const targetKey =
-              Object.keys(row).find(
-                (k) =>
-                  !knownKeys.includes(k) &&
-                  !k.includes("(除税)") &&
-                  !k.includes("_环比") &&
-                  !k.includes("_同比") &&
-                  !k.includes("_同年累计") &&
-                  !k.includes("毛利率")
-              ) || Object.keys(row)[0];
+    
+    // 表头列：平均单价(除税) 仅在“商品编号”维度显示，避免其他维度错位
+    const avgTh = document.getElementById('th-avgprice');
+    if (avgTh) avgTh.style.display = (dim === '商品编号') ? '' : 'none';
+    document.getElementById('data-tbody').innerHTML = renderData.map(row => {
+        const knownKeys = ['年份', '月份', '年份_月份', 'year', 'month', 'CALC_MONTH'];
+        const targetKey = Object.keys(row).find(k => !knownKeys.includes(k) && !k.includes('(除税)') && !k.includes('_环比') && !k.includes('_同比') && !k.includes('_同年累计') && !k.includes('毛利率')) || Object.keys(row)[0];
 
-            const targetValue = String(row[targetKey] || "N/A");
-            const displayValue =
-              targetValue.length > 20
-                ? targetValue.substring(0, 20) + "..."
-                : targetValue;
+        let targetValue = String(row[targetKey] || 'N/A');
+        if (dim === '商品编号') { targetValue = padCode(targetValue, 8); }
+        const displayValue = targetValue.length > 20 ? targetValue.substring(0, 20) + '...' : targetValue;
 
-            const momVal = (row["总价(除税)_环比"] * 100).toFixed(1);
-            const yoyVal = (row["总价(除税)_同比"] * 100).toFixed(1);
-            const momArrow = momVal >= 0 ? "↑" : "↓";
-            const yoyArrow = yoyVal >= 0 ? "↑" : "↓";
+        const momVal = (row['总价(除税)_环比'] * 100).toFixed(1);
+        const yoyVal = (row['总价(除税)_同比'] * 100).toFixed(1);
+        const momArrow = momVal >= 0 ? '↑' : '↓';
+        const yoyArrow = yoyVal >= 0 ? '↑' : '↓';
 
-            return `
+        return `
             <tr class="hover:bg-slate-50 transition group border-b border-slate-50">
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-5 py-4">
                     <span class="inline-block px-3 py-1 bg-indigo-50 text-indigo-700 font-black text-sm rounded border border-indigo-100 cursor-help" title="${targetValue}">
                         ${displayValue}
                     </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap font-mono font-bold text-slate-700">¥${(
-                  row["总价(除税)"] / 10000
-                ).toFixed(2)}万</td>
-                <td class="px-6 py-4 whitespace-nowrap font-mono font-bold text-emerald-600">¥${(
-                  (row["毛利(除税)"] || 0) / 10000
-                ).toFixed(2)}万</td>
-                <td class="px-6 py-4 whitespace-nowrap text-slate-400 font-bold italic">¥${(
-                  (row["总价(除税)_同年累计"] || row["总价(除税)"]) / 10000
-                ).toFixed(2)}万</td>
-                <td class="px-6 py-4 whitespace-nowrap font-black ${
-                  momVal >= 0 ? "text-emerald-500" : "text-rose-500"
-                }">
-                    <span class="px-2 py-1 rounded ${
-                      momVal >= 0 ? "bg-emerald-50" : "bg-rose-50"
-                    }">${momArrow} ${Math.abs(momVal)}%</span>
+                <td class="px-5 py-4 font-mono font-bold text-slate-700">¥${(row['总价(除税)']/10000).toFixed(2)}万</td>
+                <td class="px-5 py-4 font-mono font-bold text-emerald-600">¥${((row['毛利(除税)']||0)/10000).toFixed(2)}万</td>
+                ${dim === '商品编号' ? `<td class="px-5 py-4 font-mono font-bold text-slate-700">¥${(Number(row['平均单价(除税)'])||0).toFixed(2)}</td>` : ''}
+                <td class="px-5 py-4 text-slate-400 font-bold italic">¥${((row['总价(除税)_同年累计']||row['总价(除税)'])/10000).toFixed(2)}万</td>
+                <td class="px-5 py-4 font-black ${momVal >= 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                    <span class="px-2 py-1 rounded ${momVal >= 0 ? 'bg-emerald-50' : 'bg-rose-50'}">${momArrow} ${Math.abs(momVal)}%</span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap font-black ${
-                  yoyVal >= 0 ? "text-emerald-500" : "text-rose-500"
-                }">
-                    <span class="px-2 py-1 rounded ${
-                      yoyVal >= 0 ? "bg-emerald-50" : "bg-rose-50"
-                    }">${yoyArrow} ${Math.abs(yoyVal)}%</span>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap font-black ${(row["毛利(除税)_环比"]||0)>=0?"text-emerald-500":"text-rose-500"}">
-                  <span class="px-2 py-1 rounded ${ (row["毛利(除税)_环比"]||0)>=0?"bg-emerald-50":"bg-rose-50"}">${(row["毛利(除税)_环比"]||0)>=0?"↑":"↓"} ${Math.abs(((row["毛利(除税)_环比"]||0)*100).toFixed(1))}%</span>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap font-black ${(row["毛利(除税)_同比"]||0)>=0?"text-emerald-500":"text-rose-500"}">
-                  <span class="px-2 py-1 rounded ${ (row["毛利(除税)_同比"]||0)>=0?"bg-emerald-50":"bg-rose-50"}">${(row["毛利(除税)_同比"]||0)>=0?"↑":"↓"} ${Math.abs(((row["毛利(除税)_同比"]||0)*100).toFixed(1))}%</span>
+                <td class="px-5 py-4 font-black ${yoyVal >= 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                    <span class="px-2 py-1 rounded ${yoyVal >= 0 ? 'bg-emerald-50' : 'bg-rose-50'}">${yoyArrow} ${Math.abs(yoyVal)}%</span>
                 </td>
             </tr>
         `;
-          })
-          .join("");
+    }).join('');
 
-        if (displayData.length > MAX_RENDER) {
-          document.getElementById("data-tbody").innerHTML += `
+    if (displayData.length > MAX_RENDER) {
+        document.getElementById('data-tbody').innerHTML += `
             <tr>
-                <td colspan="6" class="px-5 py-6 text-center text-slate-400 text-xs font-bold bg-slate-50/50">
+                <td colspan="${dim === '商品编号' ? 7 : 6}" class="px-5 py-6 text-center text-slate-400 text-xs font-bold bg-slate-50/50">
                     <i data-lucide="shield-alert" class="inline-block w-4 h-4 mb-1"></i>
-                    数据密度超出安全阈值 (共 ${displayData.length} 项)。为维持渲染，已触发保护，当前仅展示 Top ${MAX_RENDER}。请使用检索定向查看。
+                    数据超出安全阈值 (共 ${displayData.length} 项)。当前仅展示 Top ${MAX_RENDER}。请使用检索定向查看。
                 </td>
             </tr>
         `;
-          lucide.createIcons();
-        }
-      }
-    </script>
-  </body>
+        lucide.createIcons();
+    }
+}
+
+</script>
+</body>
 </html>
